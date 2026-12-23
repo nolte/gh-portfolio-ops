@@ -45,7 +45,7 @@ tasks:
       - task: test
 
   sync:
-    desc: Reconcile the PR merge-queue board — add open PRs, prune archived repos, label Done as automerge. Override the board with PROJECT_NUMBER=<n>.
+    desc: Reconcile the PR merge-queue board — add open PRs and issues, prune archived repos, label Done PRs as automerge. Override the board with PROJECT_NUMBER=<n>.
     env:
       OWNER: nolte
       PROJECT_NUMBER:

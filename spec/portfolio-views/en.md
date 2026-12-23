@@ -57,7 +57,8 @@ Projects V2 board, others are separate GitHub surfaces.
   (operational). Question: what open pull requests exist across the portfolio,
   organised by project? Detail: item-level (deliberately *not* field-level).
   Form: table. Surface: the Projects V2 board's default table view (for example
-  "View 1"). Configuration: **grouped by the `Repository` field**; the visible
+  "View 1"). Configuration: filtered to `is:pr is:open`, **grouped by the
+  `Repository` field**; the visible
   columns are limited to a **minimal set — `Repository`, `Title`, `Status`** —
   with every other field hidden; `Repository` is a dedicated, first-class field,
   kept visible and used for both grouping and sorting. Excludes: the dense
@@ -67,6 +68,14 @@ Projects V2 board, others are separate GitHub surfaces.
   view by the Projects built-in *Auto-archive items* workflow (see
   [`merge-queue-automation`](../merge-queue-automation/en.md) §Board hygiene), so
   the view shows only active work
+- **Open issues by repository (table)** — audience: maintainer (operational).
+  Question: what open issues exist across the portfolio, organised by project?
+  Detail: item-level. Form: table. Surface: a Projects V2 saved view next to the
+  pull-request table. Configuration: filtered to `is:issue is:open`, grouped by
+  the `Repository` field, with the same minimal columns (`Repository`, `Title`,
+  `Status`). Excludes: pull requests, and Renovate's *Dependency Dashboard*
+  issues, which the sync never adds (see
+  [`merge-queue-automation`](../merge-queue-automation/en.md) §Board population)
 - **Daily development** — audience: maintainer (operational). Question: what is in
   progress and what is blocked? Detail: item-level. Form: Kanban board. Surface:
   Projects V2 board view grouped by `Status`. Filter: open items excluding
@@ -135,7 +144,8 @@ Projects V2 board, others are separate GitHub surfaces.
 
 ## Acceptance Criteria
 - [ ] A named view catalogue exists; each entry declares audience, leading question, primary detail level, presentation form, GitHub surface, filter/configuration, and excluded noise
-- [ ] The **Open pull requests by repository** table is grouped by the `Repository` field, shows only the minimal columns `Repository`, `Title`, `Status`, and keeps `Repository` as a dedicated sort key; all other fields are hidden by default
+- [ ] The **Open pull requests by repository** table is filtered to `is:pr is:open`, grouped by the `Repository` field, shows only the minimal columns `Repository`, `Title`, `Status`, and keeps `Repository` as a dedicated sort key; all other fields are hidden by default
+- [ ] The **Open issues by repository** table is filtered to `is:issue is:open`, grouped by the `Repository` field, and shows the same minimal columns
 - [ ] Merged and closed pull requests are kept off the board's active views by the Projects built-in *Auto-archive items* workflow
 - [ ] The **Daily development** view is item-level on a board and excludes dependency updates; the **Release management** view surfaces release-ready pull requests and is the surface from which `Done` → `automerge` is driven
 - [ ] The **Dependency updates** view is grouped by update type/risk over the `dependencies` marker (or mirrored `Class` field)

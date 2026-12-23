@@ -23,6 +23,6 @@ Terraform in
 
 ### PR-Merge-Queue-Board (`merge-queue-sync`)
 
-Ein Kanban-Board über alle offenen Pull Requests in `nolte/*`, plus ein
+Ein Kanban-Board über alle offenen Pull Requests und Issues in `nolte/*`, plus ein
 geplanter Abgleich: Karte nach **Done** ziehen, und der verknüpfte PR erhält das
 `automerge`-Label, das ihn an den `gh-plumbing`-Automerge-Workflow übergibt.

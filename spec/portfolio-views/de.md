@@ -62,7 +62,8 @@ dem einen Projects-V2-Board, andere sind eigene GitHub-Oberflächen.
   (operativ). Frage: Welche offenen Pull Requests gibt es im Portfolio, nach
   Projekt organisiert? Detailgrad: item-level (bewusst *nicht* feld-level). Form:
   Tabelle. Oberfläche: die Default-Tabellen-View des Projects-V2-Boards (zum
-  Beispiel „View 1"). Konfiguration: **gruppiert nach dem Feld `Repository`**; die
+  Beispiel „View 1"). Konfiguration: gefiltert auf `is:pr is:open`, **gruppiert
+  nach dem Feld `Repository`**; die
   sichtbaren Spalten sind auf einen **minimalen Satz — `Repository`, `Title`,
   `Status`** — begrenzt, alle anderen Felder ausgeblendet; `Repository` ist ein
   eigenes, erstklassiges Feld, sichtbar gehalten und sowohl zum Gruppieren als
@@ -73,6 +74,15 @@ dem einen Projects-V2-Board, andere sind eigene GitHub-Oberflächen.
   jeder Board-Sicht durch den Projects-Built-in-Workflow *Auto-archive items*
   ferngehalten (siehe [`merge-queue-automation`](../merge-queue-automation/de.md)
   §Board-Hygiene), sodass die Sicht nur aktive Arbeit zeigt
+- **Open issues by repository (Tabelle)** — Zielgruppe: Maintainer (operativ).
+  Frage: Welche offenen Issues gibt es im Portfolio, nach Projekt organisiert?
+  Detailgrad: item-level. Form: Tabelle. Oberfläche: eine gespeicherte
+  Projects-V2-View neben der Pull-Request-Tabelle. Konfiguration: gefiltert auf
+  `is:issue is:open`, gruppiert nach dem Feld `Repository`, mit denselben
+  minimalen Spalten (`Repository`, `Title`, `Status`). Schließt aus: Pull
+  Requests sowie Renovates *Dependency Dashboard*-Issues, die der Sync nie
+  hinzufügt (siehe [`merge-queue-automation`](../merge-queue-automation/de.md)
+  §Board-Befüllung)
 - **Daily development** — Zielgruppe: Maintainer (operativ). Frage: Was ist in
   Arbeit und was ist blockiert? Detailgrad: item-level. Form: Kanban-Board.
   Oberfläche: Projects-V2-Board-View gruppiert nach `Status`. Filter: offene Items
@@ -149,7 +159,8 @@ dem einen Projects-V2-Board, andere sind eigene GitHub-Oberflächen.
 
 ## Akzeptanzkriterien
 - [ ] Ein benannter Sicht-Katalog existiert; jeder Eintrag deklariert Zielgruppe, Leitfrage, primären Detailgrad, Darstellungsform, GitHub-Oberfläche, Filter/Konfiguration und ausgeschlossenes Rauschen
-- [ ] Die Tabelle **Open pull requests by repository** ist nach dem Feld `Repository` gruppiert, zeigt nur die minimalen Spalten `Repository`, `Title`, `Status` und behält `Repository` als eigenen Sortierschlüssel; alle anderen Felder sind standardmäßig ausgeblendet
+- [ ] Die Tabelle **Open pull requests by repository** ist auf `is:pr is:open` gefiltert, nach dem Feld `Repository` gruppiert, zeigt nur die minimalen Spalten `Repository`, `Title`, `Status` und behält `Repository` als eigenen Sortierschlüssel; alle anderen Felder sind standardmäßig ausgeblendet
+- [ ] Die Tabelle **Open issues by repository** ist auf `is:issue is:open` gefiltert, nach dem Feld `Repository` gruppiert und zeigt dieselben minimalen Spalten
 - [ ] Gemergte und geschlossene Pull Requests werden durch den Projects-Built-in-Workflow *Auto-archive items* von den aktiven Board-Sichten ferngehalten
 - [ ] Die Sicht **Daily development** ist item-level auf einem Board und schließt Dependency-Updates aus; die Sicht **Release management** hebt auslieferungsbereite Pull Requests hervor und ist die Fläche, von der aus `Done` → `automerge` getrieben wird
 - [ ] Die Sicht **Dependency updates** ist nach Update-Typ/Risiko über den `dependencies`-Marker (oder das gespiegelte `Class`-Feld) gruppiert

@@ -70,6 +70,11 @@ bleiben in den Schwester-Specs).
   einnehmen; gemergte Pull Requests **MÜSSEN** nur `{Unreleased}` einnehmen. Nach
   einem vollen Abgleich-Zyklus **DÜRFEN** sich die beiden Mengen **NICHT**
   überschneiden
+- Offene Issues teilen sich das Board und **MÜSSEN** nur
+  `{No Status, Todo, In Progress, Done}` einnehmen. Sie kommen über T1 hinzu,
+  werden über T2 bewegt und verlassen das Board über T8 oder T9; T3–T7 gelten
+  nur für Pull Requests, `Done` ist für ein Issue also eine reine Spalte ohne
+  angehängte Automatisierung
 
 ### Übergangs-Katalog
 Jeder legale Übergang ist eine Zeile unten. Kein Übergang außerhalb dieses
@@ -78,14 +83,14 @@ Maintainers beschränken sich auf T2.
 
 | # | Von | Nach | Auslöser | Akteur | Vorbedingung | Effekt |
 |---|---|---|---|---|---|---|
-| T1 | off-board | No Status | ein offener `nolte/*`-PR existiert | `merge-queue-sync` (cron `*/10`) | PR offen, Repo nicht archiviert | Item zum Board hinzugefügt (kein `Status`) |
-| T2 | No Status / Todo / In Progress / Done | Todo / In Progress / Done | manueller Drag | Maintainer | Item vorhanden, PR offen | `Status` auf die Zielspalte gesetzt |
+| T1 | off-board | No Status | ein offener `nolte/*`-PR oder ein offenes Issue existiert | `merge-queue-sync` (cron `*/10`) | PR oder Issue offen, Repo nicht archiviert; kein *Dependency Dashboard*-Issue von Renovate | Item zum Board hinzugefügt (kein `Status`) |
+| T2 | No Status / Todo / In Progress / Done | Todo / In Progress / Done | manueller Drag | Maintainer | Item vorhanden, PR oder Issue offen | `Status` auf die Zielspalte gesetzt |
 | T3 | Done | Done **+ `automerge`-Label** | `Status == Done` und PR offen | `merge-queue-sync` (cron `*/10`) | `automerge`-Label existiert im Ziel-Repo | Label via REST-Issues-Endpoint gesetzt (kein `Status`-Wechsel) |
 | T4 | (Done, gelabelt) | PR gemergt | erforderliche Checks grün | Automerge-Workflow des Ziel-Repos (gh-plumbing) | `automerge`-Label vorhanden | PR squash-gemergt; PR-State `OPEN → MERGED` (Karte bleibt in `Done`) |
 | T5 | Todo / In Progress / Done | Unreleased | PR ist gemergt **und** unreleased | `unreleased-sync` (cron stündlich) Phase A | `merge_commit_sha` nicht vom letzten published Release-Tag erreichbar, oder Repo hat kein Release | `Status` auf `Unreleased` gesetzt |
 | T6 | Unreleased | off-board | PR ist released | `unreleased-sync` (cron stündlich) Phase A | `merge_commit_sha` vom letzten published Release-Tag erreichbar | Item vom Board gelöscht |
 | T7 | off-board | Unreleased | ein merged-but-unreleased PR wird entdeckt, der noch kein Board-Item ist | `unreleased-sync` (cron stündlich) Phase B | Release-Repo; Merge-Commit im `baseline...tip`-Compare-Range; noch nicht auf dem Board | Item hinzugefügt und `Status` auf `Unreleased` gesetzt |
-| T8 | beliebig | off-board | das Repository des PRs ist archiviert | `merge-queue-sync` (cron `*/10`) | `repository.isArchived == true` | Item vom Board gelöscht |
+| T8 | beliebig | off-board | das Repository des Items ist archiviert | `merge-queue-sync` (cron `*/10`) | `repository.isArchived == true` | Item vom Board gelöscht |
 | T9 | gemergt / geschlossen | off active board (archiviertes Item) | Built-in-Workflow **Auto-archive items**, falls aktiviert | Projects-Built-in-Workflow | Item passt zum Archiv-Filter **und** `Status != Unreleased` | Item vom aktiven Board archiviert |
 
 - Jeder automatisierte Übergang (T1, T3, T5–T8) **MUSS** idempotent sein: Erneutes
@@ -108,7 +113,7 @@ Maintainers beschränken sich auf T2.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> NoStatus: T1 merge-queue-sync adds open PR
+  [*] --> NoStatus: T1 merge-queue-sync adds open PR or issue
   NoStatus --> Todo: T2 maintainer
   Todo --> InProgress: T2 maintainer
   InProgress --> Done: T2 maintainer
@@ -163,6 +168,7 @@ stateDiagram-v2
 ## Akzeptanzkriterien
 - [ ] Das `Status`-Feld trägt genau `Todo`, `In Progress`, `Done`, `Unreleased` (plus transientes No Status), in dieser Spaltenreihenfolge
 - [ ] Jeder Übergang, der auf dem Board geschieht, ist einer von T1–T9; keine Automatisierung schreibt einen Übergang außerhalb des Katalogs
+- [ ] Offene Issues nehmen nur `{No Status, Todo, In Progress, Done}` ein und werden nur von T1, T2, T8 und T9 berührt
 - [ ] T2 (manuelle Triage-Drags) ist der einzige vom Maintainer getriebene Übergang; alle anderen sind automatisiert und idempotent
 - [ ] `merge-queue-sync` schreibt nur T1, T3, T8 und setzt nie `Unreleased`; `unreleased-sync` schreibt nur T5–T7 und bewegt nie offene Pull Requests
 - [ ] Ein gemergter Pull Request erreicht `Unreleased` auch dann, wenn sein Repository kein published Release hat (T5), und ein released Pull Request verlässt das Board (T6)
