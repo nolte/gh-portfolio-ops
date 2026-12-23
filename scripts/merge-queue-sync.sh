@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Sync open nolte/* pull requests onto a Projects V2 board and apply the
-# `automerge` label to every PR whose card has been dragged into "Done".
+# Sync open nolte/* pull requests and issues onto a Projects V2 board and apply
+# the `automerge` label to every PR whose card has been dragged into "Done".
+# Issues are only populated and pruned; `Done` -> `automerge` is PR-only.
 #
 # The board may be owned by a user or an organisation; it is addressed by its
 # node id (resolved from PROJECT_OWNER + PROJECT_NUMBER), so the GraphQL reads are
@@ -34,19 +35,30 @@ PROJECT_ID=$(gh project view "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format
   exit 1
 }
 
-echo "::group::Add open ${REPO_OWNER}/* PRs to ${PROJECT_OWNER} project #${PROJECT_NUMBER}"
-# --archived=false: never sync PRs from archived repositories. Archived repos are
+add_to_board() { # kind url...
+  local kind="$1" url
+  shift
+  echo "Found $# open ${kind}"
+  for url in "$@"; do
+    # item-add is idempotent: re-adding an existing item returns the existing item.
+    if gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$url" >/dev/null 2>&1; then
+      echo "  + $url"
+    else
+      echo "  ! could not add: $url"
+    fi
+  done
+}
+
+echo "::group::Add open ${REPO_OWNER}/* PRs and issues to ${PROJECT_OWNER} project #${PROJECT_NUMBER}"
+# --archived=false: never sync items from archived repositories. Archived repos are
 # read-only, their open PRs can't be merged, and they would only clutter the board.
-mapfile -t PR_URLS < <(gh search prs --owner "$REPO_OWNER" --state open --archived=false --limit 200 --json url --jq '.[].url')
-echo "Found ${#PR_URLS[@]} open PRs"
-for url in "${PR_URLS[@]}"; do
-  # item-add is idempotent: re-adding an existing PR returns the existing item.
-  if gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$url" >/dev/null 2>&1; then
-    echo "  + $url"
-  else
-    echo "  ! could not add: $url"
-  fi
-done
+mapfile -t PR_URLS < <(gh search prs --owner "$REPO_OWNER" --state open --archived=false --limit 1000 --json url --jq '.[].url')
+add_to_board PRs "${PR_URLS[@]+"${PR_URLS[@]}"}"
+# -author:app/renovate drops Renovate's per-repository "Dependency Dashboard"
+# issue: it is permanent, never closable, and its content is already on the board
+# as the dependency-update PRs themselves.
+mapfile -t ISSUE_URLS < <(gh search issues --owner "$REPO_OWNER" --state open --archived=false --limit 1000 --json url --jq '.[].url' -- -author:app/renovate)
+add_to_board issues "${ISSUE_URLS[@]+"${ISSUE_URLS[@]}"}"
 echo "::endgroup::"
 
 echo "::group::Scan board items (collect across all pages)"
@@ -62,7 +74,9 @@ query($pid:ID!, $cursor:String){
             ... on ProjectV2ItemFieldSingleSelectValue { name }
           }
           content{
+            __typename
             ... on PullRequest { url state isDraft repository{ nameWithOwner isArchived } }
+            ... on Issue { repository{ isArchived } }
           }
         }
       }
@@ -72,7 +86,7 @@ query($pid:ID!, $cursor:String){
 GRAPHQL
 
 # Collect across every page BEFORE mutating, so deletions don't shift the cursor.
-ARCHIVED_IDS=() # project-item ids whose PR lives in an archived repo -> prune
+ARCHIVED_IDS=() # project-item ids whose PR/issue lives in an archived repo -> prune
 DONE_URLS=()    # open, non-archived PRs sitting in the Done column   -> label
 cursor=""
 while :; do
@@ -90,6 +104,7 @@ while :; do
   while read -r prurl; do [ -n "$prurl" ] && DONE_URLS+=("$prurl"); done < <(echo "$resp" | jq -r --arg doneopt "$DONE_OPTION" '
     .data.node.items.nodes[]
     | select(.status?.name == $doneopt)
+    | select(.content?.__typename == "PullRequest")
     | select(.content?.state == "OPEN")
     | select(.content?.repository?.isArchived != true)
     | .content.url')

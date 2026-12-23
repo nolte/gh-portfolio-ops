@@ -22,6 +22,6 @@ Each concern is one workflow under `.github/workflows/` plus its script under
 
 ### PR merge-queue board (`merge-queue-sync`)
 
-A kanban board over all open pull requests across `nolte/*`, plus a scheduled
+A kanban board over all open pull requests and issues across `nolte/*`, plus a scheduled
 reconcile: drag a card into **Done** and the linked PR gets the `automerge`
 label, which hands it to the `gh-plumbing` automerge workflow.

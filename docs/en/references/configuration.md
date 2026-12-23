@@ -87,8 +87,8 @@ it, but cannot create it:
 GitHub offers no Terraform resource or API for these — they are one-time UI steps:
 
 - **Creating the Projects V2 board** — `gh project create --owner noltarium --title "PR Merge Queue"` (the `integrations/github` provider has no resource for Projects V2). The board is org-owned; an org project can still track pull requests from the personal `nolte/*` repositories.
-- **Board views** — the table grouped by `Repository` and the kanban grouped by `Status` are configured in the board UI.
-- **The built-in *Auto-archive items* workflow** — enabled in the board UI so merged and closed pull requests leave the board automatically.
+- **Board views** — the pull-request table (`is:pr is:open`) and the issue table (`is:issue is:open`), both grouped by `Repository`, and the kanban grouped by `Status` are configured in the board UI.
+- **The built-in *Auto-archive items* workflow** — enabled in the board UI so merged and closed pull requests and closed issues leave the board automatically.
 
 ## Enable sequence
 

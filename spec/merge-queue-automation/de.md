@@ -27,7 +27,8 @@ gh-plumbing-Automerge-Workflow und die Spec `release-automation`).
 - „Pull-Request-Karte in `Done`" innerhalb der Grenzen eines persönlichen
   Accounts zuverlässig in das Label `automerge` am zugehörigen Pull Request
   übersetzen
-- Das Board mit den offenen Pull Requests des Portfolios befüllt halten
+- Das Board mit den offenen Pull Requests und offenen Issues des Portfolios
+  befüllt halten
 - Ohne jeden ereignisgetriebenen Projekt-Trigger arbeiten, den es für
   User-Account-Projekte nicht gibt
 - Idempotent, beobachtbar und sicher wiederholt in kurzem Intervall lauffähig sein
@@ -81,12 +82,20 @@ gh-plumbing-Automerge-Workflow und die Spec `release-automation`).
 - **MUSS** jeden offenen `nolte/*`-Pull-Request idempotent zum Board hinzufügen —
   das erneute Hinzufügen eines bestehenden Items liefert das bestehende Item
   zurück und ist ein No-op
+- **MUSS** jedes offene `nolte/*`-Issue auf dieselbe Weise zum Board hinzufügen,
+  sodass das Board die eine Übersicht über offene Issues *und* Pull Requests ist,
+  die [`portfolio-board`](../portfolio-board/de.md) verlangt
+- **DARF NICHT** Renovates *Dependency Dashboard*-Issue je Repository hinzufügen
+  (an der Quelle mit `-author:app/renovate` herausgefiltert): Es ist dauerhaft,
+  lässt sich nie schließen, und sein Inhalt liegt bereits als die
+  Dependency-Update-Pull-Requests selbst auf dem Board
 - **SOLLTE** die Anforderung/Abhängigkeit-Klasse auf das Single-Select-Projektfeld
   des Items spiegeln, wenn das Board eine Gruppierung nach Klasse nutzt (gemäß
   [`portfolio-board`](../portfolio-board/de.md))
 
 ### Board-Hygiene
-- **DARF NICHT** Pull Requests aus archivierten Repositories synchronisieren: Sie
+- **DARF NICHT** Pull Requests oder Issues aus archivierten Repositories
+  synchronisieren: Sie
   werden an der Quelle herausgefiltert (`--archived=false`), und jedes Board-Item,
   dessen Repository archiviert ist, wird geprunt — denn archivierte Repositories
   sind read-only und ihre offenen Pull Requests können nicht gemergt werden.
@@ -94,7 +103,8 @@ gh-plumbing-Automerge-Workflow und die Spec `release-automation`).
   Prune-Pass **MUSS** über alle Seiten sammeln, bevor er löscht, damit Löschungen
   den Pagination-Cursor nicht verschieben
 - **SOLLTE** den Projects-Built-in-Workflow *Auto-archive items* aktivieren, damit
-  gemergte oder geschlossene Pull Requests automatisch vom aktiven Board fallen.
+  gemergte oder geschlossene Pull Requests und geschlossene Issues automatisch
+  vom aktiven Board fallen.
   Der Prune oben deckt archivierte *Repositories* ab; gemergte und geschlossene
   *Items* werden nativ von diesem Built-in-Workflow behandelt, nicht von diesem
   Script, sodass das Board keine ausgelieferten oder verworfenen Pull Requests
@@ -104,6 +114,8 @@ gh-plumbing-Automerge-Workflow und die Spec `release-automation`).
 - **MUSS** das `Status`-Feld jedes Items lesen und für jedes Item, dessen `Status`
   der konfigurierten `Done`-Option entspricht **und** dessen Pull Request noch
   offen ist, das Label `automerge` vergeben
+- **MUSS** diese Regel auf Pull Requests beschränken: Eine Issue-Karte in `Done`
+  wird ignoriert und **DARF NICHT** das Label `automerge` erhalten
 - **MUSS** das Label über die GraphQL-Mutation `addLabelsToLabelable` oder den
   äquivalenten REST-Endpoint (`POST /repos/{owner}/{repo}/issues/{n}/labels`)
   setzen, **niemals** über `updateProjectV2ItemFieldValue` (das nur Projektfelder
@@ -136,7 +148,8 @@ gh-plumbing-Automerge-Workflow und die Spec `release-automation`).
 - [ ] Ein geplanter Workflow (Cron-Intervall ≥ 5 Minuten) gleicht das Board ab; die Automatisierung beruht auf keinem Projekt-Webhook oder Projekt-Event-Trigger
 - [ ] Die Authentifizierung nutzt ein klassisches PAT mit `project`-, `repo`- und `read:org`-Scopes, aus einem von Terraform bereitgestellten Repository-Secret, niemals eingecheckt
 - [ ] Jeder offene `nolte/*`-Pull-Request wird idempotent zum Board hinzugefügt
-- [ ] Pull Requests aus archivierten Repositories werden weder hinzugefügt noch behalten: Die Quell-Abfrage filtert mit `--archived=false`, und ein Prune-Pass entfernt Board-Items, deren Repository archiviert ist
+- [ ] Jedes offene `nolte/*`-Issue wird idempotent zum Board hinzugefügt, ausgenommen Renovates *Dependency Dashboard*-Issues; eine Issue-Karte in `Done` erhält nie das Label `automerge`
+- [ ] Pull Requests und Issues aus archivierten Repositories werden weder hinzugefügt noch behalten: Die Quell-Abfrage filtert mit `--archived=false`, und ein Prune-Pass entfernt Board-Items, deren Repository archiviert ist
 - [ ] Der Projects-Built-in-Workflow *Auto-archive items* ist aktiviert, sodass gemergte/geschlossene Pull Requests ohne manuelle Aktion das aktive Board verlassen
 - [ ] Pull Requests, deren `Status` der konfigurierten `Done`-Option entspricht und die noch offen sind, erhalten das Label `automerge` über `addLabelsToLabelable` oder den äquivalenten REST-Endpoint (niemals `gh pr edit`)
 - [ ] Das Labeling ist idempotent und überspringt Repositories ohne das `automerge`-Label mit einer Log-Zeile

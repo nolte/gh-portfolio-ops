@@ -63,6 +63,10 @@ or labeling internals those transitions invoke (those stay in the sibling specs)
 - Open pull requests **MUST** occupy only `{No Status, Todo, In Progress, Done}`;
   merged pull requests **MUST** occupy only `{Unreleased}`. After a full
   reconciliation cycle the two sets **MUST NOT** overlap
+- Open issues share the board and **MUST** occupy only
+  `{No Status, Todo, In Progress, Done}`. They enter by T1, are moved by T2,
+  and leave by T8 or T9; T3–T7 are pull-request-only, so `Done` on an issue is
+  a plain column with no automation attached
 
 ### Transition catalogue
 Every legal transition is one row below. No transition outside this catalogue is
@@ -70,14 +74,14 @@ written by any automation; the maintainer's manual drags are confined to T2.
 
 | # | From | To | Trigger | Actor | Precondition | Effect |
 |---|---|---|---|---|---|---|
-| T1 | off-board | No Status | an open `nolte/*` PR exists | `merge-queue-sync` (cron `*/10`) | PR open, repo not archived | item added to the board (no `Status`) |
-| T2 | No Status / Todo / In Progress / Done | Todo / In Progress / Done | manual drag | maintainer | item present, PR open | `Status` set to the target column |
+| T1 | off-board | No Status | an open `nolte/*` PR or issue exists | `merge-queue-sync` (cron `*/10`) | PR or issue open, repo not archived; not a Renovate *Dependency Dashboard* issue | item added to the board (no `Status`) |
+| T2 | No Status / Todo / In Progress / Done | Todo / In Progress / Done | manual drag | maintainer | item present, PR or issue open | `Status` set to the target column |
 | T3 | Done | Done **+ `automerge` label** | `Status == Done` and PR open | `merge-queue-sync` (cron `*/10`) | `automerge` label exists in the target repo | label applied via the REST issues endpoint (no `Status` change) |
 | T4 | (Done, labelled) | PR merged | required checks green | target repo's gh-plumbing automerge workflow | `automerge` label present | PR squash-merged; PR state `OPEN → MERGED` (card stays in `Done`) |
 | T5 | Todo / In Progress / Done | Unreleased | PR is merged **and** unreleased | `unreleased-sync` (cron hourly) Phase A | `merge_commit_sha` not reachable from the latest published release tag, or the repo has no published release | `Status` set to `Unreleased` |
 | T6 | Unreleased | off-board | PR is released | `unreleased-sync` (cron hourly) Phase A | `merge_commit_sha` reachable from the latest published release tag | item deleted from the board |
 | T7 | off-board | Unreleased | a merged-but-unreleased PR is discovered that is not yet a board item | `unreleased-sync` (cron hourly) Phase B | release repo; merge commit in the `baseline...tip` compare range; not already on the board | item added and `Status` set to `Unreleased` |
-| T8 | any | off-board | the PR's repository is archived | `merge-queue-sync` (cron `*/10`) | `repository.isArchived == true` | item deleted from the board |
+| T8 | any | off-board | the item's repository is archived | `merge-queue-sync` (cron `*/10`) | `repository.isArchived == true` | item deleted from the board |
 | T9 | merged / closed | off active board (archived item) | the built-in **Auto-archive items** workflow, when enabled | Projects built-in workflow | item matches the archive filter **and** `Status != Unreleased` | item archived off the active board |
 
 - Every automated transition (T1, T3, T5–T8) **MUST** be idempotent: re-running it
@@ -99,7 +103,7 @@ written by any automation; the maintainer's manual drags are confined to T2.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> NoStatus: T1 merge-queue-sync adds open PR
+  [*] --> NoStatus: T1 merge-queue-sync adds open PR or issue
   NoStatus --> Todo: T2 maintainer
   Todo --> InProgress: T2 maintainer
   InProgress --> Done: T2 maintainer
@@ -152,6 +156,7 @@ stateDiagram-v2
 ## Acceptance Criteria
 - [ ] The `Status` field carries exactly `Todo`, `In Progress`, `Done`, `Unreleased` (plus transient No Status), in that column order
 - [ ] Every transition that occurs on the board is one of T1–T9; no automation writes a transition outside the catalogue
+- [ ] Open issues occupy only `{No Status, Todo, In Progress, Done}` and are touched only by T1, T2, T8, and T9
 - [ ] T2 (manual triage drags) is the only maintainer-driven transition; all others are automated and idempotent
 - [ ] `merge-queue-sync` writes only T1, T3, T8 and never sets `Unreleased`; `unreleased-sync` writes only T5–T7 and never moves open pull requests
 - [ ] A merged pull request reaches `Unreleased` even when its repository has no published release (T5), and a released pull request leaves the board (T6)

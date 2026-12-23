@@ -18,15 +18,16 @@ Terraform in
 
 ### PR merge-queue board (`merge-queue-sync`)
 
-A kanban board over **all open pull requests** across `nolte/*`, plus a
-scheduled reconcile: drag a card into **Done** and the linked PR gets the
+A kanban board over **all open pull requests and issues** across `nolte/*`,
+plus a scheduled reconcile: drag a card into **Done** and the linked PR gets the
 `automerge` label — which hands it to the `gh-plumbing` automerge workflow that
 squash-merges it once every required check is green.
 
 Each run:
-1. Adds every open `nolte/*` PR to the board (idempotent).
+1. Adds every open `nolte/*` PR and issue to the board (idempotent). Renovate's
+   per-repository *Dependency Dashboard* issues are left out.
 2. Reads each card's `Status`; for every card in **Done** whose PR is still
-   open, applies the `automerge` label.
+   open, applies the `automerge` label. Issue cards in **Done** are ignored.
 
 | Knob | Where | Meaning |
 |---|---|---|
@@ -83,7 +84,10 @@ One-time, manual:
    `PROJECT_NUMBER` variable, by Terraform in `terraform-github-bootstrap`
    (`terraform/portfolio-ops/`).
 3. In the board UI, enable the built-in **Auto-archive items** workflow so merged
-   and closed PRs leave the board automatically.
+   and closed PRs and closed issues leave the board automatically.
+4. In the board UI, filter the pull-request views to `is:pr` and add an
+   **Open issues by repository** table view (`is:issue is:open`, grouped by
+   `Repository`) — views can't be managed as code.
 
 ## Adding a concern
 
