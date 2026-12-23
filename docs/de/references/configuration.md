@@ -91,7 +91,7 @@ GitHub bietet dafür keine Terraform-Ressource oder API — das sind einmalige
 UI-Schritte:
 
 - **Projects-V2-Board anlegen** — `gh project create --owner noltarium --title "PR Merge Queue"` (der `integrations/github`-Provider hat keine Ressource für Projects-V2). Das Board ist org-owned; ein Org-Projekt kann trotzdem Pull Requests aus den persönlichen `nolte/*`-Repositories tracken.
-- **Board-Views** — die Pull-Request-Tabelle (`is:pr is:open`) und die Issue-Tabelle (`is:issue is:open`), beide gruppiert nach `Repository`, sowie das Kanban gruppiert nach `Status` werden im Board-UI konfiguriert.
+- **Board-Views** — die Pull-Request-Tabelle (`is:pr is:open`) und die Issue-Tabelle (`is:issue is:open`), beide gruppiert nach `Repository`, sowie das Kanban gruppiert nach `Status` (`is:pr`, damit die gemergten `Unreleased`-Karten sichtbar bleiben). Eine Terraform-Ressource gibt es nicht, mit einem Token mit `project`-Scope sind Views aber skriptbar: `POST /orgs/noltarium/projectsV2/1/views` legt eine View an (Name, Layout, Filter, `group_by`, `visible_fields`), und die GraphQL-Mutation `updateProjectV2View` ändert den Filter einer bestehenden View. Die Gruppierung lässt sich nur beim Anlegen oder im Board-UI setzen.
 - **Der Built-in-Workflow *Auto-archive items*** — im Board-UI aktiviert, damit gemergte und geschlossene Pull Requests sowie geschlossene Issues automatisch vom Board fallen.
 
 ## Aktivierungs-Reihenfolge

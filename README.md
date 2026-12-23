@@ -85,9 +85,10 @@ One-time, manual:
    (`terraform/portfolio-ops/`).
 3. In the board UI, enable the built-in **Auto-archive items** workflow so merged
    and closed PRs and closed issues leave the board automatically.
-4. In the board UI, filter the pull-request views to `is:pr` and add an
-   **Open issues by repository** table view (`is:issue is:open`, grouped by
-   `Repository`) — views can't be managed as code.
+4. Filter the pull-request table to `is:pr is:open` and the kanban to `is:pr`,
+   and add an **Open issues by repository** table view (`is:issue is:open`,
+   grouped by `Repository`). There is no Terraform resource for views; set them
+   in the board UI or through the API (see `docs/` → Configuration).
 
 ## Adding a concern
 
